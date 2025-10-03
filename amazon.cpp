@@ -9,6 +9,7 @@
 #include "db_parser.h"
 #include "product_parser.h"
 #include "util.h"
+#include "mydatastore.h"
 
 using namespace std;
 struct ProdNameSorter {
@@ -29,7 +30,7 @@ int main(int argc, char* argv[])
      * Declare your derived DataStore object here replacing
      *  DataStore type to your derived type
      ****************/
-    DataStore ds;
+    myDataStore ds;
 
 
 
@@ -100,7 +101,93 @@ int main(int argc, char* argv[])
                 done = true;
             }
 	    /* Add support for other commands here */
+            else if(cmd=="ADD"){
+              int hitIndex=0;
+              std::string username;
+              //if no username, bad request
+              if(!(ss>>username)){
+                std::cout<<"Invalid request"<<std::endl;
+              }
+              else if(!(ss>>hitIndex)){
+                std::cout<<"Invalid request"<<std::endl;
+              }
+              else{
+              std::string lowUsername=convToLower(username);
+              //check hitindex and hits
+              int len=hits.size();
+              if(hitIndex<1){
+                std::cout<<"Invalid request"<<std::endl;
+              }
+              else if(len==0){
+                std::cout<<"Invalid request"<<std::endl;
+              }
+              else if(hitIndex>len){
+                std::cout<<"Invalid request"<<std::endl;
+              }
+              else{
+                //if all good, proceed with cartAdder
+                if(ds.cartAdder(lowUsername,hits[hitIndex-1])){
+                }
+                else{
+                  std::cout<<"Invalid request"<<std::endl;
+                }
+                }
+              }
+            }
+            else if (cmd=="VIEWCART"){
+              //same as above, checking for username
+              std::string username;
+              if(!(ss>>username)){
+                std::cout<<"Invalid username"<<std::endl;
+                continue;
+              }
+              else{
+                //if all good, call cartgetter
+              std::vector<User*> allUsers = ds.usersGetter();
+              //std::vector<Product*> allCart = ds.cartFinder();
+              bool huh = false;
+              std::size_t index=0;
+              for(std::size_t i=0;i<allUsers.size();i++){
+                std::string n=convToLower(allUsers[i]->getName());
+                std::string lowU=convToLower(username);
+                if(n==lowU){
+                  huh=true;
+                  index=i;
+                }
+              }
+              std::vector<Product*> allCart=ds.cartFinder(index);
+              //use boolean not counter
+              if(!huh){
+                //invalid request or username?
+                std::cout<<"Invalid username"<<std::endl;
+              }
+              for(size_t z=0;z<allCart.size();z++){
+                //note - starting at z=1 messed up, try printing z+1
+                //z+1 counts since it does not actually change z
+                std::cout<<"Item "<<z+1<<std::endl;
+                std::cout<<allCart[z]->displayString()<<std::endl;
+              }
+              }
+            }
+            else if(cmd=="BUYCART"){
+              //same idea as above
+              std::string username;
+              //std::vector<Product*> allCart=ds.cartFinder();
+              if(!(ss>>username)){
+                std::cout<<"Invalid username"<<std::endl;
+            
+              }
+              else{
+                //call to cartbuyer that takes care of everything (in mydatasotre)
+                if(!(ds.cartBuyer(username))){
+                  std::cout<<"Invalid username"<<std::endl;
+                }
+                
+              }
+              //fifo mean starting at 0? ask ta
 
+              
+            }
 
 
 

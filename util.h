@@ -13,7 +13,16 @@
 template <typename T>
 std::set<T> setIntersection(std::set<T>& s1, std::set<T>& s2)
 {
-
+  //will check for and see which elements are in both sets and give back combo
+  std::set<T> combo;
+  typename std::set<T>::iterator i;
+  //as long as item is found in both adn we not at end, we add to combo
+  for ( i=s1.begin(); i!=s1.end(); i++){
+    if(s2.find(*i)!=s2.end()){
+      combo.insert(*i);
+    }
+  }
+  return combo;
 
 
 
@@ -22,9 +31,21 @@ std::set<T> setIntersection(std::set<T>& s1, std::set<T>& s2)
 template <typename T>
 std::set<T> setUnion(std::set<T>& s1, std::set<T>& s2)
 {
-
-
-
+  //this one give all elements and will not duplciate similar ones
+  std::set<T> combo;
+  typename std::set<T>::iterator i;
+  typename std::set<T>::iterator i2;
+  //just adds all of first set
+  for (i=s1.begin(); i!= s1.end(); i++){
+    combo.insert(*i);
+  }
+  //will add items from s2 only if we cant find in s1
+  for(i2=s2.begin(); i2!=s2.end(); i2++){
+    if ((s1.find(*i2))==s1.end()){
+      combo.insert(*i2);
+    }
+  }
+  return combo;
 
 
 }
